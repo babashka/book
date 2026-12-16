@@ -80,3 +80,15 @@ $ ./script.clj
 #!/usr/bin/env bb
 (println (+ 1 2 3))
 ----
+
+[[agent_skills]]
+=== Agent skills
+
+Install the https://github.com/babashka/skills[babashka skill] to tell coding
+agents what babashka includes. In Claude Code:
+
+[source,text]
+----
+/plugin marketplace add babashka/skills
+/plugin install babashka@babashka
+----
