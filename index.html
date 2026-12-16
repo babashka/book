@@ -815,6 +815,7 @@ pre.rouge {
 <li><a href="#main_file">Main file</a></li>
 <li><a href="#_shutdown_hook">Shutdown hook</a></li>
 <li><a href="#_printing_returned_values">Printing returned values</a></li>
+<li><a href="#html_parsing">Parsing HTML</a></li>
 <li><a href="#core_async">Core.async</a></li>
 <li><a href="#_interacting_with_an_nrepl_server">Interacting with an nREPL server</a></li>
 <li><a href="#_running_from_cygwingit_bash">Running from Cygwin/Git Bash</a></li>
@@ -982,7 +983,7 @@ babashka.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>Babashka v1.13.229
+<pre>Babashka v1.13.230
 
 Usage: bb [svm-opts] [global-opts] [eval opts] [cmdline args]
 or:    bb [svm-opts] [global-opts] file [cmdline args]
@@ -3663,7 +3664,7 @@ as <code>transit</code></p>
 <p><a href="https://github.com/nextjournal/markdown"><code>nextjournal.markdown</code></a></p>
 </li>
 <li>
-<p><a href="https://github.com/jhy/jsoup"><code>Jsoup</code></a>: HTML parsing</p>
+<p><a href="https://github.com/jhy/jsoup"><code>Jsoup</code></a>: HTML parsing, see <a href="#html_parsing">Parsing HTML</a></p>
 </li>
 <li>
 <p><a href="https://github.com/jline/jline3"><code>JLine</code></a>: terminal input handling</p>
@@ -4328,6 +4329,44 @@ something side-effecting.</p>
     </span><span class="nb">first</span><span class="w">
     </span><span class="no">:RepoTags</span><span class="p">)</span><span class="w"> </span><span class="c1">;;=&gt; ["borkdude/babashka:latest"]</span></code></pre>
 </div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="html_parsing"><a class="link" href="#html_parsing">Parsing HTML</a></h3>
+<div class="paragraph">
+<p>Use the built-in <a href="https://jsoup.org/">Jsoup</a> to parse HTML and query it with CSS selectors:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="clojure"><span class="p">(</span><span class="nb">import</span><span class="w"> </span><span class="o">'</span><span class="p">[</span><span class="n">org.jsoup</span><span class="w"> </span><span class="n">Jsoup</span><span class="p">])</span><span class="w">
+
+</span><span class="p">(</span><span class="k">def</span><span class="w"> </span><span class="n">html</span><span class="w"> </span><span class="p">(</span><span class="nf">Jsoup/parse</span><span class="w"> </span><span class="s">"&lt;ul&gt;&lt;li&gt;&lt;a href=\"/a\"&gt;A&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=\"/b\"&gt;B&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;"</span><span class="p">))</span><span class="w">
+
+</span><span class="p">(</span><span class="k">for</span><span class="w"> </span><span class="p">[</span><span class="n">a</span><span class="w"> </span><span class="p">(</span><span class="nf">.select</span><span class="w"> </span><span class="n">html</span><span class="w"> </span><span class="s">"a"</span><span class="p">)]</span><span class="w">
+  </span><span class="p">[(</span><span class="nf">.text</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nf">.attr</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="s">"href"</span><span class="p">)])</span><span class="w">
+</span><span class="c1">;;=&gt; (["A" "/a"] ["B" "/b"])</span><span class="w">
+
+</span><span class="p">(</span><span class="nf">.text</span><span class="w"> </span><span class="p">(</span><span class="nf">.selectFirst</span><span class="w"> </span><span class="n">html</span><span class="w"> </span><span class="s">"li"</span><span class="p">))</span><span class="w"> </span><span class="c1">;;=&gt; "A"</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Add <a href="https://github.com/clj-commons/hickory">hickory</a> to <code>bb.edn</code> to get the HTML as Clojure data:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="clojure"><span class="p">{</span><span class="no">:deps</span><span class="w"> </span><span class="p">{</span><span class="n">org.clj-commons/hickory</span><span class="w"> </span><span class="p">{</span><span class="no">:mvn/version</span><span class="w"> </span><span class="s">"0.7.7"</span><span class="p">}}}</span></code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="clojure"><span class="p">(</span><span class="nf">require</span><span class="w"> </span><span class="o">'</span><span class="p">[</span><span class="n">hickory.core</span><span class="w"> </span><span class="no">:as</span><span class="w"> </span><span class="n">h</span><span class="p">]</span><span class="w">
+         </span><span class="o">'</span><span class="p">[</span><span class="n">hickory.select</span><span class="w"> </span><span class="no">:as</span><span class="w"> </span><span class="n">s</span><span class="p">])</span><span class="w">
+
+</span><span class="p">(</span><span class="k">def</span><span class="w"> </span><span class="n">tree</span><span class="w"> </span><span class="p">(</span><span class="nf">h/as-hickory</span><span class="w"> </span><span class="p">(</span><span class="nf">h/parse</span><span class="w"> </span><span class="s">"&lt;ul&gt;&lt;li&gt;&lt;a href=\"/a\"&gt;A&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;"</span><span class="p">)))</span><span class="w">
+
+</span><span class="p">(</span><span class="nb">map</span><span class="w"> </span><span class="p">(</span><span class="nb">comp</span><span class="w"> </span><span class="no">:href</span><span class="w"> </span><span class="no">:attrs</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nf">s/select</span><span class="w"> </span><span class="p">(</span><span class="nf">s/tag</span><span class="w"> </span><span class="no">:a</span><span class="p">)</span><span class="w"> </span><span class="n">tree</span><span class="p">))</span><span class="w">
+</span><span class="c1">;;=&gt; ("/a")</span></code></pre>
 </div>
 </div>
 </div>
