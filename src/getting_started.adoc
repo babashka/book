@@ -84,8 +84,9 @@ $ ./script.clj
 [[agent_skills]]
 === Agent skills
 
-Install the https://github.com/babashka/skills[babashka skill] to tell coding
-agents what babashka includes. In Claude Code:
+Coding agents often give outdated advice about babashka. Install the
+https://github.com/babashka/skills[babashka skill] to correct this. In Claude
+Code:
 
 [source,text]
 ----
