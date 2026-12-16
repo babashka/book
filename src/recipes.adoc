@@ -136,8 +136,6 @@ Use the built-in https://jsoup.org/[Jsoup] to parse HTML and query it with CSS s
 (.text (.selectFirst html "li")) ;;=> "A"
 ----
 
-To parse a page fetched over HTTP, pass the body of a `babashka.http-client` response to `Jsoup/parse`.
-
 Add https://github.com/clj-commons/hickory[hickory] to `bb.edn` to get the HTML as Clojure data:
 
 [source,clojure]
