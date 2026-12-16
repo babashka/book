@@ -195,6 +195,27 @@ thread is cheap, so many go blocks are fine:
   (println "Read" n "msgs in" (- (System/currentTimeMillis) begin) "ms"))
 ----
 
+A go block that waits forever keeps its virtual thread alive, and the
+thread keeps the channel alive. Unlike on the JVM, such a go block and its
+channel are never garbage collected. Close a channel you no longer use, so
+the go blocks waiting on it finish:
+
+[source,clojure]
+----
+(require '[clojure.core.async :as async])
+
+;; leaks: each go block waits forever on a channel nobody else holds
+(dotimes [_ 100000]
+  (let [c (async/chan)]
+    (async/go (async/<! c))))
+
+;; does not leak: closing the channel ends the take with nil
+(dotimes [_ 100000]
+  (let [c (async/chan)]
+    (async/go (async/<! c))
+    (async/close! c)))
+----
+
 === Interacting with an nREPL server
 
 Babashka comes with the https://github.com/nrepl/bencode[nrepl/bencode]
