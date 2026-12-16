@@ -118,6 +118,42 @@ This can be useful for talking to Docker:
     :RepoTags) ;;=> ["borkdude/babashka:latest"]
 ----
 
+[[html_parsing]]
+=== Parsing HTML
+
+Use the built-in https://jsoup.org/[Jsoup] to parse HTML and query it with CSS selectors:
+
+[source,clojure]
+----
+(import '[org.jsoup Jsoup])
+
+(def html (Jsoup/parse "<ul><li><a href=\"/a\">A</a></li><li><a href=\"/b\">B</a></li></ul>"))
+
+(for [a (.select html "a")]
+  [(.text a) (.attr a "href")])
+;;=> (["A" "/a"] ["B" "/b"])
+
+(.text (.selectFirst html "li")) ;;=> "A"
+----
+
+Add https://github.com/clj-commons/hickory[hickory] to `bb.edn` to get the HTML as Clojure data:
+
+[source,clojure]
+----
+{:deps {org.clj-commons/hickory {:mvn/version "0.7.7"}}}
+----
+
+[source,clojure]
+----
+(require '[hickory.core :as h]
+         '[hickory.select :as s])
+
+(def tree (h/as-hickory (h/parse "<ul><li><a href=\"/a\">A</a></li></ul>")))
+
+(map (comp :href :attrs) (s/select (s/tag :a) tree))
+;;=> ("/a")
+----
+
 [[core_async]]
 === Core.async
 
