@@ -174,15 +174,11 @@ bb -e '
 process 2
 ----
 
-Caveat: currently the `go` macro is available for compatibility with JVM
-programs, but the implementation maps to `clojure.core.async/thread` and
-the single exclamation mark operations (`<!`, `>!`, etc.) map to the
-double exclamation mark operations (`<!!`, `>!!`, etc.). It will not
-"park" threads, like on the JVM.
-
-Examples like the following may still work, but will take a lot more
-system resources than on the JVM and will break down for some high value
-of `n`:
+Since babashka 1.3.175 the `go` macro runs its body on a virtual thread.
+The single exclamation mark operations (`<!`, `>!`, etc.) map to the
+double exclamation mark operations (`<!!`, `>!!`, etc.), which block the
+virtual thread instead of parking it like on the JVM. Blocking a virtual
+thread is cheap, so many go blocks are fine:
 
 [source,clojure]
 ----
