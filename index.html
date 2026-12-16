@@ -729,6 +729,7 @@ pre.rouge {
 <li><a href="#_installation">Installation</a></li>
 <li><a href="#_building_from_source">Building from source</a></li>
 <li><a href="#_running_babashka">Running babashka</a></li>
+<li><a href="#agent_skills">Agent skills</a></li>
 </ul>
 </li>
 <li><a href="#usage">Usage</a>
@@ -968,6 +969,20 @@ expression directly:</p>
 <div class="content">
 <pre class="rouge highlight"><code data-lang="clojure"><span class="o">#</span><span class="n">!/usr/bin/env</span><span class="w"> </span><span class="n">bb</span><span class="w">
 </span><span class="p">(</span><span class="nb">println</span><span class="w"> </span><span class="p">(</span><span class="nb">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="mi">3</span><span class="p">))</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="agent_skills"><a class="link" href="#agent_skills">Agent skills</a></h3>
+<div class="paragraph">
+<p>Coding agents often give outdated advice about babashka. Install the
+<a href="https://github.com/babashka/skills">babashka skill</a> to correct this. In Claude
+Code:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="text">/plugin marketplace add babashka/skills
+/plugin install babashka@babashka</code></pre>
 </div>
 </div>
 </div>
