@@ -174,15 +174,11 @@ bb -e '
 process 2
 ----
 
-Caveat: currently the `go` macro is available for compatibility with JVM
-programs, but the implementation maps to `clojure.core.async/thread` and
-the single exclamation mark operations (`<!`, `>!`, etc.) map to the
-double exclamation mark operations (`<!!`, `>!!`, etc.). It will not
-"park" threads, like on the JVM.
-
-Examples like the following may still work, but will take a lot more
-system resources than on the JVM and will break down for some high value
-of `n`:
+Since babashka 1.3.175 the `go` macro runs its body on a virtual thread.
+The single exclamation mark operations (`<!`, `>!`, etc.) map to the
+double exclamation mark operations (`<!!`, `>!!`, etc.), which block the
+virtual thread instead of parking it like on the JVM. Blocking a virtual
+thread is cheap, so many go blocks are fine:
 
 [source,clojure]
 ----
@@ -197,6 +193,27 @@ of `n`:
     (let [[v _] (async/alts!! cs)]
       (assert (= "hi" v))))
   (println "Read" n "msgs in" (- (System/currentTimeMillis) begin) "ms"))
+----
+
+A go block that waits forever keeps its virtual thread alive, and the
+thread keeps the channel alive. Unlike on the JVM, such a go block and its
+channel are never garbage collected. Close a channel you no longer use, so
+the go blocks waiting on it finish:
+
+[source,clojure]
+----
+(require '[clojure.core.async :as async])
+
+;; leaks: each go block waits forever on a channel nobody else holds
+(dotimes [_ 100000]
+  (let [c (async/chan)]
+    (async/go (async/<! c))))
+
+;; does not leak: closing the channel ends the take with nil
+(dotimes [_ 100000]
+  (let [c (async/chan)]
+    (async/go (async/<! c))
+    (async/close! c)))
 ----
 
 === Interacting with an nREPL server
