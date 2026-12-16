@@ -279,15 +279,15 @@ directly:
 
 === Throwing exception to exit program
 
-Babashka supports adding `:babashka/exit` metadata to an `ex-info` to indicate
+Babashka supports adding `:babashka/exit` to the data of an `ex-info` to indicate
 the exit code of babashka when this exception isn't caught by any other parts of
 the program. The `:babashka/exit` code also indicates that no error report should be printed.
 
 
 [source,shell]
----
+----
 $ bb -e '(throw (ex-info "Error happened" {:babashka/exit 1}))'
 Error happened
 $ echo $?
 1
----
+----
