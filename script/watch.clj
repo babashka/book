@@ -1,9 +1,6 @@
 #!/usr/bin/env bb
 
-(require '[babashka.pods :as pods])
-
-(pods/load-pod 'org.babashka/filewatcher "0.0.1")
-(require '[pod.babashka.filewatcher :as fw])
+(require '[babashka.filewatcher :as fw])
 
 (require '[etaoin.api :as eta])
 
@@ -24,8 +21,7 @@
 (eta/go browser (str (.toURL index)))
 
 (fw/watch "src" (fn [event]
-                  (when (= :write (:type event))
+                  (when (#{:add :change} (:type event))
                     (asciidoc)
-                    (eta/refresh browser))))
-
-@(promise)
+                    (eta/refresh browser)))
+          {:ignore-initial true})
