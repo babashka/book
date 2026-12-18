@@ -23,5 +23,4 @@
 (fw/watch "src" (fn [event]
                   (when (#{:add :change} (:type event))
                     (asciidoc)
-                    (eta/refresh browser)))
-          {:ignore-initial true})
+                    (eta/refresh browser))))

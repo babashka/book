@@ -1,4 +1,4 @@
 {:deps {etaoin/etaoin {:mvn/version "1.1.42"}
-        io.github.babashka/filewatcher {:git/sha "8353fe0f6f6715428eba4ac7d7cceb865dcd2840"}}
+        org.babashka/filewatcher {:mvn/version "0.1.1"}}
  :tasks {watch {:doc "Watch adoc sources and build them"
                 :task (shell "bb script/watch.clj")}}}
